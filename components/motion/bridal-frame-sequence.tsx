@@ -347,9 +347,14 @@ export function BridalFrameSequence({
         images[idx] = img;
       };
 
-      const concurrency = 6;
+      const concurrency = 4;
       for (let c = 0; c < concurrency; c++) {
-        loadNextBatch();
+        // Load immediate key frames first; defer remaining frames slightly so LCP paints uncontested
+        if (cursor < immediateIndices.length) {
+          loadNextBatch();
+        } else {
+          setTimeout(loadNextBatch, 550);
+        }
       }
     };
 
@@ -466,7 +471,7 @@ export function BridalFrameSequence({
     if (cueEl) gsap.set(cueEl, { opacity: 0, y: 8 });
     if (flightEl) gsap.set(flightEl, { opacity: 1, x: 0, y: 0, scale: 1 });
     if (openingInnerEl) {
-      gsap.set(openingInnerEl, { opacity: 0, scale: 0.96, y: 10 });
+      gsap.set(openingInnerEl, { opacity: 1, scale: 0.96, y: 8 });
     }
 
     // Center gold crest entrance + champagne sweep (~0.65s)
